@@ -376,17 +376,21 @@
     return true;
   }
 
-  function setDiffCell(metricLabel, realPercent) {
-    // Reel zamın kendisi (ör: +3.3, -4.2)
+  function setDiffCell(metricLabel, realPercent, diffAmount, unit) {
+    // Reel zamın yüzdesi ve isteğe bağlı miktar farkı
     const isUp = realPercent >= 0;
-    const absVal = Math.abs(realPercent).toLocaleString('tr-TR', {
+    const absPercent = Math.abs(realPercent).toLocaleString('tr-TR', {
       minimumFractionDigits: 1,
       maximumFractionDigits: 1,
     });
-
     const badgeClass = isUp ? 'badge-up' : 'badge-down';
     const arrow = isUp ? '↑' : '↓';
     const moreOrLess = isUp ? 'daha fazla' : 'daha az';
+
+    const amountText =
+      isFinite(diffAmount) && unit
+        ? `${formatAmountValue(Math.abs(diffAmount))} ${getUnitText(unit)}`
+        : null;
 
     const labelText =
       metricLabel === 'Enflasyon'
@@ -395,23 +399,26 @@
         ? 'Dolar paritesine göre alım gücün'
         : 'Euro paritesine göre alım gücün';
 
+    const valueText = amountText || `%${absPercent}`;
+
     const mainText = `
               <span class="${badgeClass}">
                 <span>${arrow}</span>
-                <span>%${absVal}</span>
+                <span>${valueText}</span>
               </span>
             `;
+
+    const helperValue = amountText ? valueText : `%${absPercent}`;
 
     const helperText = `
               <span class="diff-text">
                 ${labelText}
                 <strong class="${
                   isUp ? 'up' : 'down'
-                }">%${absVal}</strong> ${moreOrLess}
+                }">${helperValue}</strong> ${moreOrLess}
               </span>
             `;
 
-    // pick target cells by metric
     if (metricLabel === 'Enflasyon') {
       if (inflationBadgeCell) inflationBadgeCell.innerHTML = mainText;
       if (inflationHelperCell) inflationHelperCell.innerHTML = helperText;
@@ -526,6 +533,13 @@
     const nominalRaise =
       ((proposedSalary - currentSalary) / currentSalary) * 100;
 
+    // Enflasyon dahil reel TL farkı için yeni maaşı enflasyondan arındır
+    const hasInflation = isFinite(inflation);
+    const inflationAdjustedOffer = hasInflation
+      ? proposedSalary / (1 + inflation / 100)
+      : proposedSalary;
+
+    // Görsel olarak miktar farkı nominal kalsın (60.000 → 80.000)
     setAmountCell(
       inflationAmountCell,
       currentSalary,
@@ -540,7 +554,12 @@
     if (isFinite(inflation)) {
       const realRaiseInflation = nominalRaise - inflation;
       inflationRealCell.textContent = formatPercent(realRaiseInflation);
-      setDiffCell('Enflasyon', realRaiseInflation);
+      setDiffCell(
+        'Enflasyon',
+        realRaiseInflation,
+        inflationAdjustedOffer - currentSalary,
+        'TRY'
+      );
     } else {
       inflationRealCell.textContent = '–';
       clearDiffCell(
@@ -560,7 +579,7 @@
     usdNominalCell.textContent = formatPercent(nominalRaise);
     usdRealCell.textContent = formatPercent(realRaiseUsd);
     setAmountCell(usdAmountCell, usdCurrentOld, usdOfferNow, 'USD');
-    setDiffCell('USD', realRaiseUsd);
+    setDiffCell('USD', realRaiseUsd, usdOfferNow - usdCurrentOld, 'USD');
 
     // EUR satırı
     const eurCurrentOld = currentSalary / eurLastAvg;
@@ -573,7 +592,7 @@
     eurNominalCell.textContent = formatPercent(nominalRaise);
     eurRealCell.textContent = formatPercent(realRaiseEur);
     setAmountCell(eurAmountCell, eurCurrentOld, eurOfferNow, 'EUR');
-    setDiffCell('EUR', realRaiseEur);
+    setDiffCell('EUR', realRaiseEur, eurOfferNow - eurCurrentOld, 'EUR');
   }
 
   // On load, try to populate UI from session cache so users keep data
