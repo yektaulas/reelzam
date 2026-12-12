@@ -64,7 +64,7 @@ const faqs = [
   },
   {
     q: 'SGK tavanı nedir, yüksek maaşları nasıl etkiler?',
-    a: `${p.year} yılında prime esas kazanç üst sınırı aylık ${tl(p.sgk.ceiling)}'dir. Brüt maaşın bu tutarı aşan kısmından SGK ve işsizlik primi kesilmez; gelir vergisi ve damga vergisi ise brütün tamamı üzerinden hesaplanır.`,
+    a: `${p.year} yılında prime esas kazanç üst sınırı aylık ${tl(p.sgk.ceiling)} olarak belirlenmiştir. Brüt maaşın bu tutarı aşan kısmından SGK ve işsizlik primi kesilmez; gelir vergisi ve damga vergisi ise brütün tamamı üzerinden hesaplanır.`,
   },
   {
     q: 'Netten anlaşmak mı, brütten anlaşmak mı avantajlı?',
@@ -245,7 +245,7 @@ const jsonLd = [
             toplam vergi çıkarılarak bulunur.
           </li>
           <li>
-            <strong>Damga vergisi:</strong> Brüt maaşın binde {(p.stampTaxRate * 1000).toLocaleString('tr-TR')}'sidir.
+            <strong>Damga vergisi:</strong> Brüt maaş üzerinden binde {(p.stampTaxRate * 1000).toLocaleString('tr-TR')} oranında hesaplanır.
           </li>
           <li>
             <strong>Asgari ücret istisnası:</strong> Asgari ücrete düşen gelir ve damga vergisi

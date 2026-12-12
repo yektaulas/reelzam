@@ -1,0 +1,36 @@
+---
+import { MONTHS_TR, parseYm, type YearMonth } from '../lib/cpi';
+
+interface Props {
+  /** Elemanların id öneki: <id>Month ve <id>Year. */
+  id: string;
+  label: string;
+  min: YearMonth;
+  max: YearMonth;
+  value: YearMonth;
+}
+
+const { id, label, min, max, value } = Astro.props;
+const { year: minYear } = parseYm(min);
+const { year: maxYear } = parseYm(max);
+const selected = parseYm(value);
+const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => maxYear - i);
+---
+
+<fieldset class="field month-picker" data-min={min} data-max={max}>
+  <legend>{label}</legend>
+  <div class="month-picker-row">
+    <select id={`${id}Month`} class="select-input" aria-label={`${label} ayı`}>
+      {
+        MONTHS_TR.map((name, i) => (
+          <option value={i + 1} selected={i + 1 === selected.month}>
+            {name}
+          </option>
+        ))
+      }
+    </select>
+    <select id={`${id}Year`} class="select-input" aria-label={`${label} yılı`}>
+      {years.map((y) => <option value={y} selected={y === selected.year}>{y}</option>)}
+    </select>
+  </div>
+</fieldset>

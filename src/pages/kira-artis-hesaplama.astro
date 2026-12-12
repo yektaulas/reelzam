@@ -1,0 +1,283 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import cpiData from '../data/cpi.json';
+import { SITE } from '../data/site';
+import { formatDate } from '../data/format';
+import { addMonths, formatYm, latestMonth, rentCapForRenewal, type CpiData } from '../lib/cpi';
+
+const cpi = cpiData as CpiData;
+/** Desteklenen en eski yenileme ayı: tüm oranlar TÜİK açıklamasıyla doğrulanmış dönem. */
+const FIRST_RENEWAL = '2025-01';
+const lastRenewal = addMonths(latestMonth(cpi), 1);
+
+const renewals = [];
+for (let m = lastRenewal; m >= FIRST_RENEWAL; m = addMonths(m, -1)) {
+  const cap = rentCapForRenewal(cpi, m);
+  if (cap) renewals.push(cap);
+}
+const current = renewals[0];
+
+const tl = (n: number, digits = 2) =>
+  n.toLocaleString('tr-TR', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + ' TL';
+const pct = (n: number) =>
+  '%' + n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const exampleRent = 20_000;
+const exampleNew = exampleRent * (1 + current.housingMax / 100);
+
+const title = 'Kira Artış Hesaplama';
+const description = `${formatYm(current.renewal)} kira artış oranı ${pct(current.housingMax)}. Yasal üst sınır olan 12 aylık ortalama TÜFE değişimiyle yeni kira bedelini hesaplayın; son 24 ayın kira artış oranları tablosu.`;
+
+const faqs = [
+  {
+    q: `${formatYm(current.renewal)} kira artış oranı ne kadar?`,
+    a: `${formatYm(current.renewal)} içinde yenilenen konut ve işyeri kira sözleşmelerinde uygulanabilecek en yüksek artış oranı ${pct(current.housingMax)} olarak belirlenmiştir. Bu oran, TÜİK'in ${formatYm(current.dataMonth)} verisiyle açıkladığı on iki aylık ortalamalara göre TÜFE değişimidir.`,
+  },
+  {
+    q: 'Kira artış oranı nasıl hesaplanır?',
+    a: 'Türk Borçlar Kanunu 344. maddesine göre kira artışı, bir önceki kira yılındaki TÜFE’nin on iki aylık ortalamalara göre değişim oranını geçemez. Yeni kira = mevcut kira × (1 + artış oranı ÷ 100) formülüyle bulunur.',
+  },
+  {
+    q: 'Kira artışında hangi ayın oranı kullanılır?',
+    a: 'Kira yılının başladığı (sözleşmenin yenilendiği) ay itibarıyla açıklanmış son oran kullanılır. TÜİK verileri ayın 3’ünde açıklandığından, örneğin aralık ayında yenilenen bir sözleşmede kasım ayı verisiyle açıklanan oran esas alınır.',
+  },
+  {
+    q: 'Sözleşmede daha yüksek bir artış oranı yazıyorsa ne olur?',
+    a: 'Sözleşmedeki oran yasal sınırı aşıyorsa, aşan kısım geçersizdir ve en fazla 12 aylık ortalama TÜFE oranında artış yapılabilir. Sözleşmede daha düşük bir oran yazıyorsa sözleşmedeki oran uygulanır.',
+  },
+  {
+    q: 'Ev sahibi beş yıl sonra kirayı istediği kadar artırabilir mi?',
+    a: 'Hayır, tek taraflı olarak artıramaz. Beş yılı dolduran kira ilişkilerinde taraflar anlaşamazsa kira bedeli, kira tespit davasıyla hâkim tarafından TÜFE oranı, kiralananın durumu ve emsal kira bedelleri dikkate alınarak hakkaniyete göre belirlenir.',
+  },
+  {
+    q: 'Yüzde 25 kira artış sınırı devam ediyor mu?',
+    a: 'Hayır. Konut kiralarında uygulanan yüzde 25 sınırı 11 Haziran 2022 ile 1 Temmuz 2024 arasında yenilenen kira dönemleri için geçerliydi. 1 Temmuz 2024’ten itibaren konut ve işyeri kiralarında 12 aylık ortalama TÜFE oranı uygulanmaktadır.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: title,
+    url: new URL('/kira-artis-hesaplama/', SITE.url).href,
+    description,
+    inLanguage: 'tr',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' },
+    author: { '@type': 'Person', name: SITE.author, url: SITE.authorUrl },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={`${title} (${formatYm(current.renewal)})`} description={description} jsonLd={jsonLd}>
+  <main class="main-card">
+    <header class="page-header">
+      <h1>{title}</h1>
+      <p>
+        {formatYm(current.renewal)} kira artış oranı: <strong>{pct(current.housingMax)}</strong>
+      </p>
+    </header>
+
+    <section class="card tool-card" aria-labelledby="tool-title">
+      <h2 id="tool-title" class="sr-only">Hesaplama</h2>
+      <form id="rentForm" class="tool-form" novalidate>
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label for="rent">Mevcut Kira</label>
+            <div class="input-with-suffix">
+              <input
+                id="rent"
+                class="money-input"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="20.000"
+              />
+              <span class="suffix">₺</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="renewal">Kira Yenileme Ayı</label>
+            <select id="renewal" class="select-input">
+              {renewals.map((r) => <option value={r.renewal}>{formatYm(r.renewal)}</option>)}
+            </select>
+          </div>
+          <div class="field">
+            <label for="contractRate">Sözleşmedeki Artış Oranı (isteğe bağlı)</label>
+            <div class="input-with-prefix">
+              <span class="prefix">%</span>
+              <input id="contractRate" type="number" min="0" step="0.01" placeholder="Boş bırakılabilir" />
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="calculate-btn">Hesapla</button>
+        <p id="formError" class="error-text" role="alert"></p>
+        <p class="hint">
+          Veri: {cpi.source.label} · Son güncelleme: {formatDate(new Date(cpi.updated))}
+        </p>
+      </form>
+    </section>
+
+    <section id="result" class="card result-panel" hidden aria-live="polite">
+      <h2>Sonuç</h2>
+      <p id="resultSentence" class="result-sentence"></p>
+      <div class="stat-grid">
+        <div class="stat-tile">
+          <span class="stat-label">Uygulanan artış oranı</span>
+          <strong id="statRate">–</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Yeni aylık kira</span>
+          <strong id="statNew">–</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Aylık artış</span>
+          <strong id="statDiff">–</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Yeni yıllık toplam</span>
+          <strong id="statYear">–</strong>
+        </div>
+      </div>
+      <p id="resultNote" class="hint"></p>
+      <p class="hint">
+        <button type="button" id="copyLink" class="text-btn">Sonuç bağlantısını kopyala</button>
+        <span id="copyStatus" role="status"></span>
+      </p>
+    </section>
+
+    <section class="card info-card longform">
+      <article>
+        <h2>Kira Artış Oranı Nedir?</h2>
+        <p>
+          Kira artış oranı, yenilenen kira döneminde kira bedelinin en fazla ne kadar artırılabileceğini
+          gösteren yasal üst sınırdır. Türk Borçlar Kanunu'nun 344. maddesine göre taraflar arasındaki
+          artış anlaşması, bir önceki kira yılındaki <strong>tüketici fiyat endeksinin on iki aylık
+          ortalamalara göre değişim oranını</strong> geçmemek koşuluyla geçerlidir. Bu oranı TÜİK her ay
+          enflasyon bülteniyle birlikte açıklar.
+        </p>
+        <p>
+          On iki aylık ortalama değişim, son 12 ayın endeks ortalamasının bir önceki 12 ayın endeks
+          ortalamasına göre değişimidir. Yıllık enflasyondan farklı olarak tek bir aya değil, bir yıllık
+          döneme yayılan fiyat değişimini yansıtır; bu yüzden daha yavaş değişir.
+        </p>
+
+        <h2>Kira Artışı Nasıl Hesaplanır?</h2>
+        <blockquote>Yeni kira = Mevcut kira × (1 + Artış oranı ÷ 100)</blockquote>
+        <p>
+          Örneğin {formatYm(current.renewal)} içinde yenilenen ve aylık kirası {tl(exampleRent, 0)} olan bir
+          sözleşmede kira en fazla {pct(current.housingMax)} artırılabilir. Yeni kira en fazla
+          {' '}{tl(exampleNew)} olur; aylık artış {tl(exampleNew - exampleRent)} tutar.
+        </p>
+        <ol class="info-steps">
+          <li>Kira sözleşmenizin yenilendiği ayı belirleyin (sözleşmenin başladığı ay ve gün).</li>
+          <li>O ay itibarıyla açıklanmış son 12 aylık ortalama TÜFE oranını aşağıdaki tablodan bulun.</li>
+          <li>Sözleşmenizde bu oranın altında bir artış yazıyorsa sözleşmedeki oran geçerlidir.</li>
+          <li>Mevcut kirayı (1 + oran) ile çarparak yeni kirayı hesaplayın.</li>
+        </ol>
+
+        <h2>Aylara Göre Kira Artış Oranları</h2>
+        <p>
+          Tablodaki oranlar, ilgili ayda yenilenen konut ve işyeri kira sözleşmeleri için uygulanabilecek
+          en yüksek artış oranlarıdır.
+        </p>
+        <div class="table-scroll">
+          <table class="params-table">
+            <thead>
+              <tr>
+                <th scope="col">Yenileme ayı</th>
+                <th scope="col">Dayandığı TÜFE verisi</th>
+                <th scope="col">Azami artış oranı</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                renewals.map((r) => (
+                  <tr>
+                    <td>{formatYm(r.renewal)}</td>
+                    <td>{formatYm(r.dataMonth)}</td>
+                    <td>{pct(r.housingMax)}{!r.avg12.official && ' *'}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        {
+          renewals.some((r) => !r.avg12.official) && (
+            <p class="hint">* Endeks değerlerinden hesaplanmıştır; TÜİK'in açıkladığı orandan ±0,01 puan farklı olabilir.</p>
+          )
+        }
+
+        <h2>Kira Artışında Bilinmesi Gerekenler</h2>
+        <h3>Ev Sahibi Tek Taraflı Artış Yapamaz</h3>
+        <p>
+          Kira artışı için tarafların anlaşması gerekir. Sözleşmede artış hükmü yoksa ve taraflar
+          anlaşamazsa, kira bedeli hâkim tarafından yine bu oranı geçmemek üzere belirlenir. Yasal sınır
+          bir üst limittir; daha düşük bir artış üzerinde anlaşmak her zaman mümkündür.
+        </p>
+        <h3>Beş Yıl Kuralı ve Kira Tespit Davası</h3>
+        <p>
+          Beş yıldan uzun süren veya beş yıldan sonra yenilenen kira ilişkilerinde, her beş yılda bir yeni
+          kira bedeli hâkim tarafından TÜFE oranı, kiralananın durumu ve emsal kira bedelleri dikkate
+          alınarak hakkaniyete göre belirlenebilir (TBK m.344/3). Bu durumda artış 12 aylık ortalama
+          TÜFE oranıyla sınırlı değildir; ancak bedeli ev sahibi tek başına değil, mahkeme belirler.
+        </p>
+        <h3>Yüzde 25 Sınırı Sona Erdi</h3>
+        <p>
+          7409 sayılı Kanunla getirilen ve 7456 sayılı Kanunla uzatılan geçici düzenleme, 11 Haziran 2022
+          ile 1 Temmuz 2024 arasında yenilenen konut kiralarında artışı yüzde 25 ile sınırlıyordu. Bu
+          süre dolduğu için bugün konut ve işyeri kiralarında aynı kural, yani 12 aylık ortalama TÜFE
+          sınırı uygulanır.
+        </p>
+        <h3>Kira Artışı ve Maaşınız</h3>
+        <p>
+          Kira artışları 12 aylık ortalamaya bağlı olduğundan enflasyon düşerken yıllık enflasyonun
+          üzerinde kalabilir. Gelirinizin kira karşısındaki durumunu görmek için
+          {' '}<a href="/enflasyon-hesaplama/">enflasyon hesaplama</a> ve
+          {' '}<a href="/">reel zam hesaplayıcı</a> araçlarını kullanabilirsiniz.
+        </p>
+
+        <h2>Sık Sorulan Sorular</h2>
+        {
+          faqs.map((f) => (
+            <div class="faq-item">
+              <h3>{f.q}</h3>
+              <p>{f.a}</p>
+            </div>
+          ))
+        }
+
+        <h2>Kaynaklar</h2>
+        <ul class="info-list">
+          <li>
+            <a href="https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5" target="_blank" rel="noopener noreferrer">6098 sayılı Türk Borçlar Kanunu, m.344</a>
+          </li>
+          <li>
+            <a href={cpi.source.url} target="_blank" rel="noopener noreferrer">{cpi.source.label}</a>
+            {' '}(on iki aylık ortalamalara göre değişim)
+          </li>
+        </ul>
+        <p class="hint">
+          Bu sayfa genel bilgilendirme amaçlıdır ve hukuki danışmanlık yerine geçmez. Uyuşmazlık
+          durumunda bir avukata danışmanızı öneririz. Veriler {formatDate(new Date(cpi.updated))}
+          {' '}tarihinde güncellenmiştir.
+        </p>
+      </article>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  import '../scripts/rent-tool';
+</script>

@@ -1,7 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import inflation from '../data/inflation.json';
+import cpiData from '../data/cpi.json';
+import { formatYm, latestAnnual, type CpiData } from '../lib/cpi';
 import { SITE } from '../data/site';
+
+const cpi = cpiData as CpiData;
+const latest = latestAnnual(cpi);
+const inflation = {
+  annual: latest.rate.value,
+  period: formatYm(latest.month),
+  source: 'TÜİK',
+  sourceUrl: cpi.source.url,
+};
 
 const jsonLd = {
   '@context': 'https://schema.org',

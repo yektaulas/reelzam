@@ -1,10 +1,13 @@
 ---
-import { FOOTER_LINKS } from '../data/site';
+import { FOOTER_LINKS, TOOL_LINKS } from '../data/site';
 
 const year = new Date().getFullYear();
 ---
 
 <footer>
+  <nav class="footer-links" aria-label="Hesaplama araçları">
+    {TOOL_LINKS.map((link) => <a href={link.href}>{link.label}</a>)}
+  </nav>
   <nav class="footer-links" aria-label="Alt menü">
     {FOOTER_LINKS.map((link) => <a href={link.href}>{link.label}</a>)}
   </nav>

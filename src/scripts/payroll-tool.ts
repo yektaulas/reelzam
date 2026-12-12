@@ -1,5 +1,6 @@
 import params from '../data/payroll/2026.json';
 import { calculateYear, MONTH_NAMES, type PayrollParams, type YearResult } from '../lib/payroll';
+import { bindCopyLink, bindMoneyInput, digitsOnly, formatMoney, withDots, writeQuery } from './form-utils';
 
 const p = params as PayrollParams;
 
@@ -15,13 +16,10 @@ const totalsEl = $('payrollTotals');
 const copyBtn = $<HTMLButtonElement>('copyLink');
 const copyStatus = $('copyStatus');
 
-const money = (n: number) =>
-  n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (n: number) => formatMoney(n);
 const moneyTl = (n: number) => `${money(n)} ₺`;
 const pct = (r: number) => `%${Math.round(r * 100)}`;
 
-const digitsOnly = (s: string) => s.replace(/\D/g, '');
-const withDots = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 type Mode = 'gross' | 'net';
 const getMode = (): Mode =>
@@ -33,8 +31,7 @@ function setMode(mode: Mode) {
   amountLabel.textContent = mode === 'gross' ? 'Aylık Brüt Maaş' : 'Her Ay Almak İstediğiniz Net Maaş';
 }
 
-amountInput.addEventListener('input', () => {
-  amountInput.value = withDots(digitsOnly(amountInput.value));
+bindMoneyInput(amountInput, () => {
   errorEl.textContent = '';
 });
 
@@ -113,11 +110,11 @@ function run(): boolean {
   errorEl.textContent = '';
   render(calculateYear(p, { mode, amount, discountId: discountSelect.value }), mode);
 
-  const url = new URL(location.href);
-  url.searchParams.set('mod', mode === 'gross' ? 'brut' : 'net');
-  url.searchParams.set('tutar', String(amount));
-  url.searchParams.set('indirim', discountSelect.value);
-  history.replaceState(null, '', url);
+  writeQuery({
+    mod: mode === 'gross' ? 'brut' : 'net',
+    tutar: String(amount),
+    indirim: discountSelect.value,
+  });
   return true;
 }
 
@@ -126,14 +123,7 @@ form.addEventListener('submit', (e) => {
   if (run()) resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
-copyBtn.addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(location.href);
-    copyStatus.textContent = 'Kopyalandı.';
-  } catch {
-    copyStatus.textContent = 'Kopyalanamadı; adres çubuğundaki bağlantıyı kullanabilirsiniz.';
-  }
-});
+bindCopyLink(copyBtn, copyStatus);
 
 // Paylaşılan bağlantıdan gelindiyse formu doldurup hesapla.
 const query = new URLSearchParams(location.search);

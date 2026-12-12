@@ -35,8 +35,8 @@
   const eurHelperCell = $('eurHelperCell');
 
   // Varsayılan enflasyon değeri ve dönemi tek kaynaktan okunur:
-  // src/data/inflation.json → index.astro'daki #inflation alanının value ve
-  // data-period öznitelikleri. Aylık güncelleme için yalnızca JSON'u düzenle.
+  // src/data/cpi.json'daki son resmi yıllık TÜFE → index.astro'daki #inflation
+  // alanının value ve data-period öznitelikleri.
   const defaultInflation = inflationInput
     ? parseFloat(inflationInput.defaultValue)
     : NaN;

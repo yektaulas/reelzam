@@ -1,0 +1,272 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MonthPicker from '../components/MonthPicker.astro';
+import cpiData from '../data/cpi.json';
+import { SITE } from '../data/site';
+import { formatDate } from '../data/format';
+import {
+  addMonths,
+  calendarYearInflation,
+  firstMonth,
+  formatYm,
+  inflationBetween,
+  latestAnnual,
+  latestMonth,
+  MONTHS_TR,
+  parseYm,
+  ym,
+  type CpiData,
+} from '../lib/cpi';
+
+const cpi = cpiData as CpiData;
+const first = firstMonth(cpi);
+const latest = latestMonth(cpi);
+const { year: latestYear } = parseYm(latest);
+const defaultFrom = addMonths(latest, -60);
+
+const tl = (n: number, digits = 2) =>
+  n.toLocaleString('tr-TR', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + ' TL';
+const pct = (n: number) =>
+  '%' + n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// Metindeki örnekler build sırasında aynı veriden hesaplanır.
+const exampleAmount = 10_000;
+const exampleFrom = ym(latestYear - 5, 1);
+const example = inflationBetween(cpi, exampleFrom, latest);
+const salaryFrom = ym(latestYear - 2, 1);
+const salaryExample = inflationBetween(cpi, salaryFrom, latest);
+const salaryAmount = 30_000;
+const lastAnnual = latestAnnual(cpi);
+
+const yearRows = [];
+for (let y = latestYear; y >= parseYm(first).year + 1; y--) {
+  const r = calendarYearInflation(cpi, y);
+  if (r) yearRows.push({ year: y, ...r, partial: r.to !== ym(y, 12) });
+}
+
+const title = 'Enflasyon Hesaplama';
+const description = `TÜİK TÜFE verileriyle paranın bugünkü değerini hesaplayın: ${formatYm(first)} ile ${formatYm(latest)} arasındaki herhangi iki ay için toplam ve yıllık enflasyon, alım gücü kaybı ve güncel karşılık.`;
+
+const faqs = [
+  {
+    q: 'Enflasyon hesaplama nasıl yapılır?',
+    a: 'Bir tutarın bugünkü karşılığı, tutar × (bitiş ayının TÜFE endeksi ÷ başlangıç ayının TÜFE endeksi) formülüyle bulunur. Endeksler arasındaki oran, o dönemde fiyatların kaç kat arttığını gösterir.',
+  },
+  {
+    q: 'Hangi veriler kullanılıyor?',
+    a: `TÜİK'in açıkladığı aylık Tüketici Fiyat Endeksi (TÜFE) kullanılır. Veriler ${formatYm(first)} – ${formatYm(latest)} dönemini kapsar ve her ay TÜİK bülteni açıklandığında güncellenir.`,
+  },
+  {
+    q: 'Toplam enflasyon ile yıllık ortalama enflasyon arasındaki fark nedir?',
+    a: 'Toplam enflasyon, iki tarih arasında fiyatların toplam ne kadar arttığını gösterir. Yıllık ortalama ise bu artışın her yıl eşit oranda gerçekleştiği varsayılarak hesaplanan bileşik yıllık orandır.',
+  },
+  {
+    q: 'TÜFE baz yılının 2025=100 olması hesabı değiştirir mi?',
+    a: 'Hayır. TÜİK Ocak 2026 itibarıyla endeksin temel yılını 2025=100 olarak güncelledi ancak aylık ve yıllık değişim oranları aynı kaldı. Hesap endekslerin oranına dayandığı için hangi temel yılın kullanıldığı sonucu etkilemez.',
+  },
+  {
+    q: 'Hissettiğim enflasyon neden resmi rakamdan farklı?',
+    a: 'TÜFE, ortalama bir hanenin tüketim sepetine göre hesaplanır. Bütçenizin büyük kısmını fiyatı ortalamadan hızlı artan kalemlere (örneğin kira veya gıda) ayırıyorsanız kişisel enflasyonunuz resmi rakamdan yüksek olabilir.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: title,
+    url: new URL('/enflasyon-hesaplama/', SITE.url).href,
+    description,
+    inLanguage: 'tr',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' },
+    author: { '@type': 'Person', name: SITE.author, url: SITE.authorUrl },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={`${title}: Paranın Bugünkü Değeri`} description={description} jsonLd={jsonLd}>
+  <main class="main-card">
+    <header class="page-header">
+      <h1>{title}</h1>
+      <p>Geçmişteki bir tutarın bugün kaç TL'ye denk geldiğini TÜFE verisiyle hesaplayın.</p>
+    </header>
+
+    <section class="card tool-card" aria-labelledby="tool-title">
+      <h2 id="tool-title" class="sr-only">Hesaplama</h2>
+      <form id="inflationForm" class="tool-form" novalidate>
+        <div class="field">
+          <label for="amount">Tutar</label>
+          <div class="input-with-suffix">
+            <input
+              id="amount"
+              class="money-input"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="10.000"
+            />
+            <span class="suffix">₺</span>
+          </div>
+        </div>
+        <div class="form-grid form-grid-2">
+          <MonthPicker id="from" label="Başlangıç" min={first} max={latest} value={defaultFrom} />
+          <MonthPicker id="to" label="Bitiş" min={first} max={latest} value={latest} />
+        </div>
+        <button type="submit" class="calculate-btn">Hesapla</button>
+        <p id="formError" class="error-text" role="alert"></p>
+        <p class="hint">
+          Veri: {cpi.source.label}, {formatYm(first)} – {formatYm(latest)} · Son güncelleme:
+          {' '}{formatDate(new Date(cpi.updated))}
+        </p>
+      </form>
+    </section>
+
+    <section id="result" class="card result-panel" hidden aria-live="polite">
+      <h2>Sonuç</h2>
+      <p id="resultSentence" class="result-sentence"></p>
+      <div class="stat-grid">
+        <div class="stat-tile">
+          <span class="stat-label">Güncel karşılığı</span>
+          <strong id="statValue">–</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Toplam enflasyon</span>
+          <strong id="statTotal">–</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Yıllık ortalama</span>
+          <strong id="statAnnual">–</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Alım gücü kaybı</span>
+          <strong id="statLoss">–</strong>
+        </div>
+      </div>
+      <p class="hint">
+        <button type="button" id="copyLink" class="text-btn">Sonuç bağlantısını kopyala</button>
+        <span id="copyStatus" role="status"></span>
+      </p>
+    </section>
+
+    <section class="card info-card longform">
+      <article>
+        <h2>Enflasyon Hesaplama Nasıl Yapılır?</h2>
+        <p>
+          Enflasyon, fiyatların genel seviyesindeki artıştır ve Türkiye'de TÜİK'in her ay açıkladığı
+          Tüketici Fiyat Endeksi (TÜFE) ile ölçülür. Endeks, temsili bir tüketim sepetinin fiyatını
+          izler. İki ayın endeks değerleri arasındaki oran, o dönemde fiyatların kaç kat arttığını
+          gösterir:
+        </p>
+        <blockquote>
+          Güncel karşılık = Tutar × (Bitiş ayı TÜFE ÷ Başlangıç ayı TÜFE)
+        </blockquote>
+        <p>
+          Örneğin {formatYm(exampleFrom)} tarihinde {tl(exampleAmount, 0)} ile alınabilen bir sepet,
+          {' '}{formatYm(latest)} tarihinde yaklaşık {tl(exampleAmount * example.ratio)} tutmaktadır. Bu,
+          {' '}{example.months} aylık dönemde toplam {pct(example.totalPercent)} ve yıllık ortalama
+          {' '}{pct(example.annualizedPercent ?? 0)} enflasyon anlamına gelir.
+        </p>
+
+        <h3>Alım Gücü Kaybı</h3>
+        <p>
+          Aynı hesap tersinden de okunabilir: Başlangıçtaki parayla alınabilen sepetin ne kadarının
+          bugün alınabildiği, 1 ÷ (endeks oranı) kadardır. Yukarıdaki örnekte {formatYm(exampleFrom)} tarihindeki
+          paranın alım gücü {pct((1 - 1 / example.ratio) * 100)} azalmıştır; yani aynı tutarla bugün
+          eski sepetin yalnızca {pct((1 / example.ratio) * 100)} kadarı alınabilir.
+        </p>
+
+        <h3>Maaşınız Enflasyona Yenildi mi?</h3>
+        <p>
+          {formatYm(salaryFrom)} tarihinde {tl(salaryAmount, 0)} maaş alan birinin aynı alım gücünü korumak için
+          {' '}{formatYm(latest)} tarihinde en az {tl(salaryAmount * salaryExample.ratio)} kazanması gerekir.
+          Maaşınız bu tutarın altındaysa reel olarak gelir kaybı yaşamışsınız demektir. Yeni bir teklifi
+          enflasyon ve döviz kurlarıyla karşılaştırmak için
+          {' '}<a href="/">reel zam hesaplayıcısını</a>, brüt maaşınızın net karşılığı için
+          {' '}<a href="/brut-net-maas-hesaplama/">brüt net maaş hesaplama</a> aracını kullanabilirsiniz.
+        </p>
+
+        <h2>Yıllara Göre Enflasyon (TÜFE)</h2>
+        <p>
+          Aşağıdaki tablo her takvim yılının aralık ayından bir sonraki yılın aralık ayına kadar olan
+          değişimi gösterir. En son açıklanan yıllık enflasyon {formatYm(lastAnnual.month)} itibarıyla
+          {' '}{pct(lastAnnual.rate.value)} olarak açıklanmıştır.
+        </p>
+        <div class="table-scroll">
+          <table class="params-table">
+            <thead>
+              <tr><th scope="col">Yıl</th><th scope="col">Yıllık enflasyon</th></tr>
+            </thead>
+            <tbody>
+              {
+                yearRows.map((r) => (
+                  <tr>
+                    <td>{r.year}{r.partial && ` (Ocak–${MONTHS_TR[parseYm(r.to).month - 1]}, yılbaşından bu yana)`}</td>
+                    <td>{pct(r.rate.value)}{!r.rate.official && ' *'}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">
+          * Endeks değerlerinden hesaplanmıştır; endeksler iki ondalıkla yayımlandığı için TÜİK'in
+          açıkladığı orandan ±0,01 puan farklı olabilir.
+        </p>
+
+        <h2>TÜFE Hakkında Bilmeniz Gerekenler</h2>
+        <ul class="info-list">
+          <li>
+            <strong>Yayın takvimi:</strong> TÜİK, bir ayın enflasyon verisini izleyen ayın 3'ünde saat
+            10:00'da açıklar.
+          </li>
+          <li>
+            <strong>Temel yıl:</strong> Ocak 2026'dan itibaren endeksin temel yılı 2025=100'dür. Bu araç
+            uzun dönem karşılaştırma için 2003=100 serisini kullanır; değişim oranları iki seride de aynıdır.
+          </li>
+          <li>
+            <strong>Kira artışları:</strong> Konut ve işyeri kira artışlarında yıllık değil, 12 aylık
+            ortalamalara göre TÜFE değişimi esas alınır. Ayrıntılar için
+            {' '}<a href="/kira-artis-hesaplama/">kira artış hesaplama</a> sayfasına bakın.
+          </li>
+        </ul>
+
+        <h2>Sık Sorulan Sorular</h2>
+        {
+          faqs.map((f) => (
+            <div class="faq-item">
+              <h3>{f.q}</h3>
+              <p>{f.a}</p>
+            </div>
+          ))
+        }
+
+        <h2>Kaynaklar</h2>
+        <ul class="info-list">
+          <li>
+            <a href={cpi.source.url} target="_blank" rel="noopener noreferrer">{cpi.source.label}</a>
+            {' '}(aylık bültenler ve endeks değerleri)
+          </li>
+        </ul>
+        <p class="hint">
+          Veriler {formatDate(new Date(cpi.updated))} tarihinde güncellenmiştir. Hesaplamalar
+          bilgilendirme amaçlıdır.
+        </p>
+      </article>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  import '../scripts/inflation-tool';
+</script>
