@@ -7,9 +7,15 @@ import { SITE } from '../../data/site';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
-  return posts.map((post) => ({
+  // Her yazı listede kendisinden sonraki üç yazıyı önerir (döngüsel); böylece
+  // iç linkler tüm yazılara eşit dağılır.
+  const n = posts.length;
+  return posts.map((post, i) => ({
     params: { id: post.id },
-    props: { post, related: posts.filter((p) => p.id !== post.id).slice(0, 3) },
+    props: {
+      post,
+      related: [1, 2, 3].filter((k) => k < n).map((k) => posts[(i + k) % n]),
+    },
   }));
 }
 
