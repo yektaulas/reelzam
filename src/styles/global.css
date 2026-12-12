@@ -1645,11 +1645,17 @@ footer .footer-credit a {
     display: table;
   }
 
-  .table-scroll thead {
+  .longform > table {
+    display: block;
+  }
+
+  .table-scroll thead,
+  .longform > table thead {
     display: table-header-group;
   }
 
-  .table-scroll tbody {
+  .table-scroll tbody,
+  .longform > table tbody {
     display: table-row-group;
   }
 
@@ -1658,7 +1664,9 @@ footer .footer-credit a {
   }
 
   .table-scroll tr,
-  .table-scroll tbody tr {
+  .table-scroll tbody tr,
+  .longform > table tr,
+  .longform > table tbody tr {
     display: table-row;
     background: none;
     border: none;
@@ -1667,7 +1675,9 @@ footer .footer-credit a {
   }
 
   .table-scroll td,
-  .table-scroll th {
+  .table-scroll th,
+  .longform > table td,
+  .longform > table th {
     display: table-cell;
     width: auto;
     padding: 8px 10px;
@@ -1706,4 +1716,18 @@ footer .footer-credit a {
 
 .result-sentence strong {
   color: var(--accent);
+}
+
+/* Markdown (blog) tabloları: dar ekranda yatay kaydırılır. */
+.longform > table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 16px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.longform > table th,
+.longform > table td {
+  white-space: nowrap;
 }
