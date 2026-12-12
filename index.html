@@ -20,7 +20,7 @@
     />
     <meta name="author" content="Yekta Ulaş Kesik" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://yektaulas.com/maas-kur-hesaplayici" />
+    <link rel="canonical" href="https://reelzam.com.tr/" />
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Maaş &amp; Kur Hesaplayıcı" />
@@ -30,11 +30,11 @@
     />
     <meta
       property="og:url"
-      content="https://yektaulas.com/maas-kur-hesaplayici"
+      content="https://reelzam.com.tr/"
     />
     <meta
       property="og:image"
-      content="https://yektaulas.com/maas-kur-hesaplayici/background-image.jpg"
+      content="https://reelzam.com.tr/background-image.jpg"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Maaş &amp; Kur Hesaplayıcı" />
@@ -44,14 +44,14 @@
     />
     <meta
       name="twitter:image"
-      content="https://yektaulas.com/maas-kur-hesaplayici/background-image.jpg"
+      content="https://reelzam.com.tr/background-image.jpg"
     />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "Maaş & Kur Hesaplayıcı",
-        "url": "https://yektaulas.com/maas-kur-hesaplayici",
+        "url": "https://reelzam.com.tr/",
         "description": "Teklif edilen maaşı enflasyon, USD ve EUR değişimine göre karşılaştıran ücretsiz web uygulaması.",
         "inLanguage": "tr",
         "applicationCategory": "FinanceApplication",
@@ -221,7 +221,7 @@
           <li><a href="#method">Hesaplama Yöntemi</a></li>
           <li><a href="#faq">SSS</a></li>
           <li><a href="#about">Hakkında</a></li>
-          <li><a href="#contact">İletişim</a></li>
+          <li><a href="iletisim.html">İletişim</a></li>
           <li><a href="#policies">Politikalar</a></li>
           <li><a href="about.html">Uygulama Sayfası</a></li>
           <li><a href="privacy.html">Gizlilik</a></li>
@@ -266,7 +266,7 @@
                     type="text"
                     inputmode="numeric"
                     pattern="[0-9.]*"
-                    placeholder="28,075"
+                    placeholder="28.075"
                   />
                   <span class="suffix">₺</span>
                 </div>
@@ -285,8 +285,9 @@
                     id="inflation"
                     type="number"
                     min="0"
-                    step="0.1"
-                    value="30.89"
+                    step="0.01"
+                    value="30.08"
+                    data-period="Kasım 2026"
                   />
                 </div>
               </div>
@@ -430,7 +431,7 @@
               Bir zam “kağıt üzerinde” yüksek görünse de reel alım gücü aynı
               kalabilir ya da düşebilir. Çünkü fiyatlar da aynı dönemde
               yükselir. Örneğin enflasyon %35 iken %30 zam almanız, reel olarak
-              yaklaşık %5 alım gücü kaybı anlamına gelir. Bu nedenle maaş
+              yaklaşık %3,7 alım gücü kaybı ((1,30 ÷ 1,35) − 1) anlamına gelir. Bu nedenle maaş
               görüşmelerinde sadece yüzdelik artışa değil, enflasyonla
               kıyaslanmış reel sonuca bakmak daha sağlıklı bir yaklaşımdır.
             </p>
@@ -503,7 +504,7 @@
           <p>
             Maaş &amp; Kur Hesaplayıcı, iş arayanlar ve şirket içi teklif alan
             profesyoneller için reel maaş değerlendirmesini kolaylaştırmak üzere
-            tasarlandı.İçerik düzenli aralıklarla güncellenir, kullanıcıya açık
+            tasarlandı. İçerik düzenli aralıklarla güncellenir, kullanıcıya açık
             ve faydalı bir finans aracı sunulur. Kur verileri ECB kaynaklı
             Frankfurter API üzerinden saniyeler içinde çekilir, hiçbir kullanıcı
             verisi sunucuda tutulmaz.
@@ -547,8 +548,9 @@
           </p>
           <ul class="info-list">
             <li>
-              <strong>Enflasyon etkisi:</strong> Nominal artış – yıllık
-              enflasyon.
+              <strong>Enflasyon etkisi:</strong> (1 + nominal artış) ÷ (1 +
+              yıllık enflasyon) − 1. Bu Fisher denklemidir; basit çıkarmaya
+              göre yüksek enflasyonda daha doğru sonuç verir.
             </li>
             <li>
               <strong>USD/EUR etkisi:</strong> Maaşın döviz karşılığındaki
@@ -608,8 +610,10 @@
           <div class="faq-item">
             <h3>Reel zam oranı nasıl hesaplanıyor?</h3>
             <p>
-              Nominal zam oranı, enflasyon oranından arındırılır. Böylece
-              maaşınızdaki artışın gerçek alım gücüne etkisi görülür.
+              Teklif edilen maaş enflasyon oranına bölünerek bugünkü alım
+              gücüne çevrilir ve mevcut maaşla karşılaştırılır. Örneğin %30
+              nominal zam ve %35 enflasyonda reel değişim (1,30 ÷ 1,35) − 1 ≈
+              −%3,7 olur.
             </p>
           </div>
           <div class="faq-item">
@@ -662,8 +666,9 @@
             <div class="policy-card">
               <strong>Gizlilik</strong>
               <p>
-                Bu araç çerez kullanmaz, kişisel veri toplamaz veya üçüncü
-                taraflarla paylaşmaz. Hesaplamalar tarayıcınızda gerçekleşir.
+                Girdiğiniz maaş bilgileri sunucuya gönderilmez; hesaplamalar
+                tarayıcınızda yapılır. Sitede reklam hizmeti (Google AdSense)
+                çerezleri kullanılabilir; ayrıntılar gizlilik politikasındadır.
               </p>
               <a href="privacy.html">Gizlilik politikasını oku</a>
             </div>

@@ -4,7 +4,6 @@
   // Elements
   const $ = (id) => document.getElementById(id);
 
-  const DEFAULT_INFLATION = 31.07;
   const AMOUNT_RED_CLASS = 'amount-red';
   const AMOUNT_GREEN_CLASS = 'amount-green';
   const footerYearEl = $('footerYear');
@@ -78,13 +77,18 @@
     });
   }
 
-  if (inflationInput) {
-    inflationInput.value = DEFAULT_INFLATION.toFixed(2);
-  }
-  if (inflationHelperCell) {
-    inflationHelperCell.innerHTML = `<span class="diff-text">TÜİK enflasyonu %${DEFAULT_INFLATION.toFixed(
-      2
-    )}</span>`;
+  // Varsayılan enflasyon değeri ve dönemi tek kaynaktan okunur:
+  // index.html'deki #inflation alanının value ve data-period öznitelikleri.
+  const defaultInflation = inflationInput
+    ? parseFloat(inflationInput.defaultValue)
+    : NaN;
+  const inflationPeriod = inflationInput?.dataset.period || '';
+  if (inflationHelperCell && isFinite(defaultInflation)) {
+    const formatted = defaultInflation.toLocaleString('tr-TR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    inflationHelperCell.innerHTML = `<span class="diff-text">TÜİK ${inflationPeriod} yıllık TÜFE: %${formatted}</span>`;
   }
 
   // Formatting helpers for salary inputs (thousands separator with dots)
@@ -552,7 +556,11 @@
     inflationNominalCell.textContent = formatPercent(nominalRaise);
 
     if (isFinite(inflation)) {
-      const realRaiseInflation = nominalRaise - inflation;
+      // Fisher denklemi: (1 + nominal) / (1 + enflasyon) - 1.
+      // Basit çıkarma (nominal - enflasyon) yüksek enflasyonda sapma yaratır
+      // ve aşağıdaki TL farkıyla (inflationAdjustedOffer) tutarsız olur.
+      const realRaiseInflation =
+        ((1 + nominalRaise / 100) / (1 + inflation / 100) - 1) * 100;
       inflationRealCell.textContent = formatPercent(realRaiseInflation);
       setDiffCell(
         'Enflasyon',
@@ -575,9 +583,6 @@
 
     usdNominalCell.textContent = formatPercent(nominalRaise);
     usdRealCell.textContent = formatPercent(realRaiseUsd);
-
-    usdNominalCell.textContent = formatPercent(nominalRaise);
-    usdRealCell.textContent = formatPercent(realRaiseUsd);
     setAmountCell(usdAmountCell, usdCurrentOld, usdOfferNow, 'USD');
     setDiffCell('USD', realRaiseUsd, usdOfferNow - usdCurrentOld, 'USD');
 
@@ -585,9 +590,6 @@
     const eurCurrentOld = currentSalary / eurLastAvg;
     const eurOfferNow = proposedSalary / eurNow;
     const realRaiseEur = ((eurOfferNow - eurCurrentOld) / eurCurrentOld) * 100;
-
-    eurNominalCell.textContent = formatPercent(nominalRaise);
-    eurRealCell.textContent = formatPercent(realRaiseEur);
 
     eurNominalCell.textContent = formatPercent(nominalRaise);
     eurRealCell.textContent = formatPercent(realRaiseEur);
