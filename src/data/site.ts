@@ -12,7 +12,8 @@ export const SITE = {
 
 /** Üst menü: tüm sayfalarda görünür. */
 export const NAV_LINKS = [
-  { href: '/', label: 'Hesaplayıcı' },
+  { href: '/', label: 'Reel Zam' },
+  { href: '/brut-net-maas-hesaplama/', label: 'Brüt ↔ Net' },
   { href: '/blog/', label: 'Blog' },
   { href: '/hakkinda/', label: 'Hakkında' },
   { href: '/iletisim/', label: 'İletişim' },

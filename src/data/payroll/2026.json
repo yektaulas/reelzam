@@ -1,0 +1,43 @@
+{
+  "year": 2026,
+  "updated": "2026-12-12",
+  "minWage": {
+    "gross": 33030,
+    "net": 28075.5
+  },
+  "sgk": {
+    "employeeRate": 0.14,
+    "employeeUnemploymentRate": 0.01,
+    "employerRate": 0.2175,
+    "employerUnemploymentRate": 0.02,
+    "floor": 33030,
+    "ceiling": 297270
+  },
+  "treasuryDiscounts": [
+    { "id": "standard", "label": "Hazine indirimi (2 puan)", "rate": 0.02 },
+    { "id": "manufacturing", "label": "İmalat sektörü (5 puan)", "rate": 0.05 },
+    { "id": "none", "label": "İndirim yok", "rate": 0 }
+  ],
+  "stampTaxRate": 0.00759,
+  "incomeTaxBrackets": [
+    { "upTo": 190000, "rate": 0.15 },
+    { "upTo": 400000, "rate": 0.2 },
+    { "upTo": 1500000, "rate": 0.27 },
+    { "upTo": 5300000, "rate": 0.35 },
+    { "upTo": null, "rate": 0.4 }
+  ],
+  "sources": [
+    {
+      "label": "332 Seri No.lu Gelir Vergisi Genel Tebliği (Resmî Gazete, 31.12.2025)",
+      "url": "https://www.resmigazete.gov.tr/"
+    },
+    {
+      "label": "Asgari Ücret Tespit Komisyonu kararı (23.12.2025)",
+      "url": "https://www.csgb.gov.tr/"
+    },
+    {
+      "label": "2026 prime esas kazanç alt ve üst sınırları (sirküler)",
+      "url": "https://www.vergidegundem.com/sirkuler/136040"
+    }
+  ]
+}

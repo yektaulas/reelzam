@@ -2,11 +2,12 @@
 title: Brüt ve Net Maaş Arasındaki Farklar
 description: Brüt maaş ile net maaş arasındaki fark nedir? Vergi dilimleri, kesintiler ve elinize geçen parayı hesaplama rehberi.
 pubDate: 2026-01-02
+updatedDate: 2026-12-12
 cta:
-  title: Maaş Teklifi Karşılaştırma
-  text: Aldığınız teklifi mevcut maaşınızla karşılaştırmak için aracımızı kullanın.
+  title: Brüt Net Maaş Hesaplama
+  text: Brüt maaşınızın 12 ay boyunca elinize ne kadar geçeceğini ya da istediğiniz net için gereken brütü hesaplayın.
   label: Hesaplayıcıya Git
-  href: /#calculator
+  href: /brut-net-maas-hesaplama/
 ---
 
 İş görüşmelerinde en sık yaşanan yanlış anlaşılmalardan biri, konuşulan rakamın brüt mü yoksa net mi olduğudur. Bu küçük detay, yıl sonunda cebinize giren parada büyük farklar yaratabilir. Peki brüt ve net maaş tam olarak nedir ve neden önemlidir?
@@ -37,4 +38,4 @@ Eğer maaşınız brüt üzerinden anlaşıldıysa, aylar geçtikçe elinize ge�
 
 ## Özet
 
-İş teklifi aldığınızda mutlaka "Bu rakam net mi brüt mü?" diye sorun. Brüt ise, yıl içinde maaşınızın ne kadar düşeceğini hesaplatın. Net ise, yan hakların bu rakama dahil olup olmadığını netleştirin.
+İş teklifi aldığınızda mutlaka "Bu rakam net mi brüt mü?" diye sorun. Brüt ise, yıl içinde maaşınızın ne kadar düşeceğini [brüt net maaş hesaplama](/brut-net-maas-hesaplama/) aracımızla görebilirsiniz. Net ise, yan hakların bu rakama dahil olup olmadığını netleştirin.

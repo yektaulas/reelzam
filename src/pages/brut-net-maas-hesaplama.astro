@@ -1,0 +1,395 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import params from '../data/payroll/2026.json';
+import { SITE } from '../data/site';
+import { formatDate } from '../data/format';
+import {
+  calculateYear,
+  cumulativeIncomeTax,
+  MONTH_NAMES,
+  type PayrollParams,
+} from '../lib/payroll';
+
+const p = params as PayrollParams;
+const tl = (n: number) =>
+  n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
+const tl0 = (n: number) => n.toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' TL';
+const pct = (r: number) =>
+  '%' + (r * 100).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+
+// Metindeki örnekler build sırasında aynı motorla hesaplanır.
+const exampleGross = 50_000;
+const example = calculateYear(p, { mode: 'gross', amount: exampleGross });
+const [exJan] = example.rows;
+const exampleNet = 60_000;
+const exampleFromNet = calculateYear(p, { mode: 'net', amount: exampleNet });
+const minWage = calculateYear(p, { mode: 'gross', amount: p.minWage.gross });
+const minWageNoDiscount = calculateYear(p, { mode: 'gross', amount: p.minWage.gross, discountId: 'none' });
+const exemptionSteps = [...new Set(minWage.rows.map((r) => r.incomeTaxExemption))].map(
+  (value) => ({
+    value,
+    months: minWage.rows.filter((r) => r.incomeTaxExemption === value).map((r) => MONTH_NAMES[r.month - 1]),
+  }),
+);
+const defaultDiscount = p.treasuryDiscounts[0];
+const employerTotalRate = p.sgk.employerRate + p.sgk.employerUnemploymentRate;
+const employeeTotalRate = p.sgk.employeeRate + p.sgk.employeeUnemploymentRate;
+
+let lower = 0;
+const bracketRows = p.incomeTaxBrackets.map((b) => {
+  const row = {
+    range: b.upTo === null ? `${tl0(lower)} üzeri` : `${tl0(lower)} – ${tl0(b.upTo)}`,
+    rate: pct(b.rate),
+    cumulative: b.upTo === null ? '–' : tl(cumulativeIncomeTax(b.upTo, p.incomeTaxBrackets)),
+  };
+  lower = b.upTo ?? lower;
+  return row;
+});
+
+const title = `Brüt Net Maaş Hesaplama ${p.year}`;
+const description = `${p.year} gelir vergisi dilimleri, SGK primleri ve asgari ücret istisnasıyla brütten nete ve netten brüte maaş hesaplama. 12 aylık bordro tablosu ve işveren maliyeti.`;
+
+const faqs = [
+  {
+    q: 'Brüt maaştan net maaşa nasıl geçilir?',
+    a: `Brüt maaştan önce ${pct(p.sgk.employeeRate)} SGK işçi payı ve ${pct(p.sgk.employeeUnemploymentRate)} işsizlik sigortası işçi payı düşülür. Kalan tutar gelir vergisi matrahıdır. Bu matraha kümülatif gelir vergisi tarifesi uygulanır, brüt üzerinden binde ${(p.stampTaxRate * 1000).toLocaleString('tr-TR')} damga vergisi hesaplanır ve iki vergiden asgari ücret istisnası düşülür. Geriye kalan tutar net maaştır.`,
+  },
+  {
+    q: 'Net maaşım neden her ay farklı?',
+    a: 'Gelir vergisi yıl başından itibaren biriken (kümülatif) matraha göre hesaplanır. Matrah bir sonraki dilime geçtiğinde kesinti artar ve net maaş düşer. Asgari ücret istisnası da kümülatif hesaplandığı için yaz aylarında istisna tutarı artar ve net maaş geçici olarak yükselebilir.',
+  },
+  {
+    q: `${p.year} asgari ücret istisnası ne kadar?`,
+    a: `Asgari ücretin gelir vergisi matrahı ${tl(p.minWage.gross * (1 - employeeTotalRate))} olup bu tutara düşen gelir vergisi ve asgari ücretin damga vergisi (${tl(p.minWage.gross * p.stampTaxRate)}) tüm çalışanlar için vergiden düşülür. Aylık gelir vergisi istisnası ${exemptionSteps.map((s) => `${s.months.length > 1 ? `${s.months[0]}–${s.months[s.months.length - 1]} aylarında` : `${s.months[0]} ayında`} ${tl(s.value)}`).join(', ')} olur.`,
+  },
+  {
+    q: 'SGK tavanı nedir, yüksek maaşları nasıl etkiler?',
+    a: `${p.year} yılında prime esas kazanç üst sınırı aylık ${tl(p.sgk.ceiling)}'dir. Brüt maaşın bu tutarı aşan kısmından SGK ve işsizlik primi kesilmez; gelir vergisi ve damga vergisi ise brütün tamamı üzerinden hesaplanır.`,
+  },
+  {
+    q: 'Netten anlaşmak mı, brütten anlaşmak mı avantajlı?',
+    a: 'Netten anlaşıldığında vergi dilimi artışlarını işveren üstlenir ve elinize her ay aynı tutar geçer. Brütten anlaşıldığında brüt sabit kalır, yıl içinde dilim yükseldikçe net maaş düşer. Netten brüte modunda, sabit net için işverenin her ay ödemesi gereken brütü görebilirsiniz.',
+  },
+  {
+    q: 'Engelli indirimi, AGİ veya yan haklar hesaba dahil mi?',
+    a: 'Hayır. Araç, standart bir tam zamanlı çalışan için hesap yapar. Engellilik indirimi, yemek ve yol yardımı gibi yan haklar, teşvikler ve kısa vadeli sigorta kolu primindeki işyeri farkları dahil değildir. Asgari geçim indirimi (AGİ) 2022’den beri uygulanmamaktadır; yerini asgari ücret istisnası almıştır.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: title,
+    url: new URL('/brut-net-maas-hesaplama/', SITE.url).href,
+    description,
+    inLanguage: 'tr',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' },
+    author: { '@type': 'Person', name: SITE.author, url: SITE.authorUrl },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <main class="main-card">
+    <header class="page-header">
+      <h1>{title}</h1>
+      <p>
+        Brüt maaşınızın elinize ne kadar geçeceğini ya da istediğiniz net için
+        gereken brütü ay ay hesaplayın.
+      </p>
+    </header>
+
+    <section class="card tool-card" aria-labelledby="tool-title">
+      <h2 id="tool-title" class="sr-only">Hesaplama</h2>
+      <form id="payrollForm" class="tool-form" novalidate>
+        <fieldset class="mode-toggle">
+          <legend class="sr-only">Hesaplama yönü</legend>
+          <label>
+            <input type="radio" name="mode" value="gross" checked />
+            <span>Brütten Nete</span>
+          </label>
+          <label>
+            <input type="radio" name="mode" value="net" />
+            <span>Netten Brüte</span>
+          </label>
+        </fieldset>
+
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label for="amount" id="amountLabel">Aylık Brüt Maaş</label>
+            <div class="input-with-suffix">
+              <input
+                id="amount"
+                class="money-input"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="50.000"
+              />
+              <span class="suffix">₺</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="discount">İşveren SGK İndirimi</label>
+            <select id="discount" class="select-input">
+              {
+                p.treasuryDiscounts.map((d) => (
+                  <option value={d.id} selected={d.id === defaultDiscount.id}>
+                    {d.label}
+                  </option>
+                ))
+              }
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="calculate-btn">Hesapla</button>
+        <p id="payrollError" class="error-text" role="alert"></p>
+        <p class="hint">
+          {p.year} parametreleri kullanılır · Son güncelleme: {formatDate(new Date(p.updated))}
+        </p>
+      </form>
+    </section>
+
+    <section id="payrollResult" class="card result-panel" hidden aria-live="polite">
+      <h2>Sonuç</h2>
+      <div class="stat-grid">
+        <div class="stat-tile">
+          <span class="stat-label" id="statFirstLabel">Ocak ayı net</span>
+          <strong id="statFirst">–</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label" id="statAvgLabel">Aylık ortalama net</span>
+          <strong id="statAvg">–</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Yıllık toplam net</span>
+          <strong id="statYearNet">–</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Yıllık işveren maliyeti</span>
+          <strong id="statYearCost">–</strong>
+        </div>
+      </div>
+      <p id="shareRow" class="hint">
+        <button type="button" id="copyLink" class="text-btn">Sonuç bağlantısını kopyala</button>
+        <span id="copyStatus" role="status"></span>
+      </p>
+
+      <div class="table-scroll" tabindex="0" aria-label="Aylık bordro tablosu">
+        <table class="payroll-table">
+          <thead>
+            <tr>
+              <th scope="col">Ay</th>
+              <th scope="col">Brüt</th>
+              <th scope="col">SGK + İşsizlik (İşçi)</th>
+              <th scope="col">Vergi Matrahı</th>
+              <th scope="col">Kümülatif Matrah</th>
+              <th scope="col">Dilim</th>
+              <th scope="col">Gelir Vergisi</th>
+              <th scope="col">Damga Vergisi</th>
+              <th scope="col">Net</th>
+              <th scope="col">İşveren Maliyeti</th>
+            </tr>
+          </thead>
+          <tbody id="payrollRows"></tbody>
+          <tfoot id="payrollTotals"></tfoot>
+        </table>
+      </div>
+      <p class="hint">
+        Gelir ve damga vergisi sütunları asgari ücret istisnası düşülmüş tutarlardır.
+        Sonuçlar bilgilendirme amaçlıdır; kesin bordro için işvereninize veya bir mali
+        müşavire danışın.
+      </p>
+    </section>
+
+    <section class="card info-card longform">
+      <article>
+        <h2>Brüt ve Net Maaş Nedir?</h2>
+        <p>
+          <strong>Brüt maaş</strong>, iş sözleşmesinde yazan ve henüz hiçbir yasal kesinti
+          yapılmamış ücrettir. <strong>Net maaş</strong> ise SGK primleri ile gelir ve damga
+          vergisi düşüldükten sonra banka hesabınıza yatan tutardır. İş tekliflerinde
+          konuşulan rakamın hangisi olduğu, yıl boyunca elinize geçecek parayı ciddi
+          biçimde değiştirir. Konunun ayrıntıları için
+          <a href="/blog/brut-net-maas-farki/">brüt ve net maaş arasındaki farklar</a>
+          yazımıza bakabilirsiniz.
+        </p>
+
+        <h2>Brütten Nete Maaş Nasıl Hesaplanır?</h2>
+        <ol class="info-steps">
+          <li>
+            <strong>SGK kesintileri:</strong> Brüt maaştan {pct(p.sgk.employeeRate)} SGK işçi
+            payı ve {pct(p.sgk.employeeUnemploymentRate)} işsizlik sigortası işçi payı düşülür
+            (toplam {pct(employeeTotalRate)}). Prim, en fazla aylık {tl(p.sgk.ceiling)} üzerinden
+            kesilir.
+          </li>
+          <li>
+            <strong>Gelir vergisi matrahı:</strong> Brüt maaştan SGK kesintileri çıkarılınca
+            kalan tutardır. Matrah, yıl başından itibaren toplanarak kümülatif matrahı oluşturur.
+          </li>
+          <li>
+            <strong>Gelir vergisi:</strong> Kümülatif matraha aşağıdaki artan oranlı tarife
+            uygulanır. Bu ayın vergisi, bu aya kadarki toplam vergiden önceki aya kadarki
+            toplam vergi çıkarılarak bulunur.
+          </li>
+          <li>
+            <strong>Damga vergisi:</strong> Brüt maaşın binde {(p.stampTaxRate * 1000).toLocaleString('tr-TR')}'sidir.
+          </li>
+          <li>
+            <strong>Asgari ücret istisnası:</strong> Asgari ücrete düşen gelir ve damga vergisi
+            kadar tutar, hesaplanan vergilerden düşülür.
+          </li>
+          <li>
+            <strong>Net maaş:</strong> Brüt − SGK işçi payı − işsizlik işçi payı − gelir
+            vergisi − damga vergisi.
+          </li>
+        </ol>
+
+        <h3>Örnek: {tl0(exampleGross)} Brüt Maaşın Ocak Ayı Hesabı</h3>
+        <div class="table-scroll">
+          <table class="params-table">
+            <tbody>
+              <tr><th scope="row">Brüt maaş</th><td>{tl(exJan.gross)}</td></tr>
+              <tr><th scope="row">SGK işçi payı ({pct(p.sgk.employeeRate)})</th><td>− {tl(exJan.sgkEmployee)}</td></tr>
+              <tr><th scope="row">İşsizlik sigortası işçi payı ({pct(p.sgk.employeeUnemploymentRate)})</th><td>− {tl(exJan.unemploymentEmployee)}</td></tr>
+              <tr><th scope="row">Gelir vergisi matrahı</th><td>{tl(exJan.taxBase)}</td></tr>
+              <tr><th scope="row">Hesaplanan gelir vergisi ({pct(exJan.bracketRate)})</th><td>{tl(exJan.incomeTaxGross)}</td></tr>
+              <tr><th scope="row">Asgari ücret gelir vergisi istisnası</th><td>− {tl(exJan.incomeTaxExemption)}</td></tr>
+              <tr><th scope="row">Ödenecek gelir vergisi</th><td>− {tl(exJan.incomeTax)}</td></tr>
+              <tr><th scope="row">Damga vergisi (istisna sonrası)</th><td>− {tl(exJan.stampTax)}</td></tr>
+              <tr class="row-strong"><th scope="row">Net maaş</th><td>{tl(exJan.net)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Net Maaş Neden Yıl İçinde Değişir?</h2>
+        <p>
+          Brüt maaşınız sabit olsa bile net maaşınız ay ay değişir. Bunun iki nedeni vardır:
+        </p>
+        <ul class="info-list">
+          <li>
+            <strong>Vergi dilimi geçişleri:</strong> Kümülatif matrahınız bir sonraki dilime
+            girdiğinde vergi oranı yükselir ve net maaş düşer.
+          </li>
+          <li>
+            <strong>Kümülatif asgari ücret istisnası:</strong> İstisna da asgari ücretin
+            kümülatif matrahına göre hesaplanır. Asgari ücretin matrahı yaz aylarında %20
+            dilimine geçtiği için istisna tutarı artar ve net maaş bir süre yükselir.
+          </li>
+        </ul>
+        <p>
+          {tl0(exampleGross)} brüt maaş için {p.year} yılında aylık net tutarlar şöyledir:
+        </p>
+        <div class="table-scroll">
+          <table class="params-table">
+            <thead>
+              <tr><th scope="col">Ay</th><th scope="col">Dilim</th><th scope="col">İstisna</th><th scope="col">Net</th></tr>
+            </thead>
+            <tbody>
+              {
+                example.rows.map((r) => (
+                  <tr>
+                    <td>{MONTH_NAMES[r.month - 1]}</td>
+                    <td>{pct(r.bracketRate)}</td>
+                    <td>{tl(r.incomeTaxExemption)}</td>
+                    <td>{tl(r.net)}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Bazı hesaplayıcılar istisnayı yıl boyunca sabit tutar ve bu yüzden yılın ikinci
+          yarısında net maaşı olduğundan düşük gösterir. Bu araç istisnayı mevzuattaki
+          gibi kümülatif olarak hesaplar.
+        </p>
+
+        <h2>Netten Brüte Hesaplama</h2>
+        <p>
+          Netten anlaşılan sözleşmelerde işveren, çalışana her ay aynı neti ödemek için
+          vergi dilimi yükseldikçe daha yüksek brüt ödemek zorundadır. Örneğin her ay {tl0(exampleNet)} net için gereken brüt ocak ayında {tl(exampleFromNet.rows[0].gross)}, aralık ayında {tl(exampleFromNet.rows[11].gross)} olur. Yıllık işveren maliyeti {tl(exampleFromNet.totals.employerCost)} tutar.
+        </p>
+
+        <h2>{p.year} Bordro Parametreleri</h2>
+        <h3>Gelir Vergisi Tarifesi (Ücret Gelirleri)</h3>
+        <div class="table-scroll">
+          <table class="params-table">
+            <thead>
+              <tr><th scope="col">Kümülatif matrah</th><th scope="col">Oran</th><th scope="col">Dilim sonuna kadar toplam vergi</th></tr>
+            </thead>
+            <tbody>
+              {bracketRows.map((b) => <tr><td>{b.range}</td><td>{b.rate}</td><td>{b.cumulative}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Asgari Ücret, SGK ve Damga Vergisi</h3>
+        <div class="table-scroll">
+          <table class="params-table">
+            <tbody>
+              <tr><th scope="row">Asgari ücret (brüt / net)</th><td>{tl(p.minWage.gross)} / {tl(p.minWage.net)}</td></tr>
+              <tr><th scope="row">SGK prim tabanı / tavanı (aylık)</th><td>{tl(p.sgk.floor)} / {tl(p.sgk.ceiling)}</td></tr>
+              <tr><th scope="row">SGK işçi payı + işsizlik işçi payı</th><td>{pct(p.sgk.employeeRate)} + {pct(p.sgk.employeeUnemploymentRate)}</td></tr>
+              <tr><th scope="row">SGK işveren payı + işsizlik işveren payı</th><td>{pct(p.sgk.employerRate)} + {pct(p.sgk.employerUnemploymentRate)} (indirimsiz toplam {pct(employerTotalRate)})</td></tr>
+              <tr><th scope="row">Damga vergisi</th><td>Binde {(p.stampTaxRate * 1000).toLocaleString('tr-TR')}</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>İşveren Maliyeti Nasıl Hesaplanır?</h2>
+        <p>
+          İşveren, brüt maaşa ek olarak {pct(p.sgk.employerRate)} SGK işveren payı ve {pct(p.sgk.employerUnemploymentRate)} işsizlik sigortası işveren payı öder. Primlerini
+          zamanında ödeyen ve borcu bulunmayan özel sektör işverenleri için işveren payının bir
+          kısmını Hazine karşılar: {p.year} yılında bu indirim genel olarak 2 puan, imalat
+          sektöründe 5 puandır. Kısa vadeli sigorta kolu primi işyerinin tehlike sınıfına göre
+          değiştiği için araç ortalama oranı ({pct(p.sgk.employerRate)} içinde) kullanır.
+          Örneğin asgari ücretin işverene maliyeti, indirimsiz {tl(minWageNoDiscount.rows[0].employerCost)} olur.
+        </p>
+
+        <h2>Sık Sorulan Sorular</h2>
+        {
+          faqs.map((f) => (
+            <div class="faq-item">
+              <h3>{f.q}</h3>
+              <p>{f.a}</p>
+            </div>
+          ))
+        }
+
+        <h2>Kaynaklar</h2>
+        <ul class="info-list">
+          {
+            p.sources.map((s) => (
+              <li>
+                <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="hint">
+          Bu sayfadaki oranlar {formatDate(new Date(p.updated))} tarihinde güncellenmiştir.
+          Hesaplamalar bilgilendirme amaçlıdır ve mali müşavirlik hizmeti yerine geçmez.
+          İlgili:
+          <a href="/">Maaş teklifini enflasyon ve kura göre karşılaştır</a>.
+        </p>
+      </article>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  import '../scripts/payroll-tool';
+</script>

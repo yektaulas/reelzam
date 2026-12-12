@@ -1454,3 +1454,223 @@ footer .footer-credit a {
 .longform a.calculate-btn {
   color: white;
 }
+
+/* ---------- Araç sayfaları (brüt-net vb.) ---------- */
+.tool-card {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.tool-form .form-grid {
+  margin-bottom: 14px;
+}
+
+.mode-toggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+}
+
+.mode-toggle label {
+  margin: 0;
+  cursor: pointer;
+}
+
+.mode-toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mode-toggle span {
+  display: inline-block;
+  padding: 7px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mode-toggle input:checked + span {
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+
+.mode-toggle input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.select-input {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.select-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.result-panel {
+  margin-top: 18px;
+}
+
+.result-panel h2 {
+  margin-bottom: 12px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-soft);
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.stat-tile strong {
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  font-size: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+#copyStatus {
+  margin-left: 8px;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.payroll-table,
+.params-table {
+  font-variant-numeric: tabular-nums;
+}
+
+.payroll-table {
+  min-width: 960px;
+}
+
+.payroll-table td,
+.payroll-table tfoot th {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.payroll-table thead th {
+  text-align: right;
+  vertical-align: bottom;
+}
+
+.payroll-table thead th:first-child,
+.payroll-table tbody th,
+.payroll-table tfoot th {
+  text-align: left;
+}
+
+.payroll-table tbody th {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.payroll-table tfoot th,
+.payroll-table tfoot td {
+  font-weight: 700;
+  color: var(--text);
+  border-top: 2px solid var(--border);
+}
+
+.cell-strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.params-table th[scope='row'] {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.params-table td:last-child {
+  text-align: right;
+}
+
+.params-table .row-strong th,
+.params-table .row-strong td {
+  font-weight: 700;
+}
+
+/* Global mobil kural tabloları karta çeviriyor; bu tablolar tablo kalmalı. */
+@media (max-width: 768px) {
+  .table-scroll table {
+    display: table;
+  }
+
+  .table-scroll thead {
+    display: table-header-group;
+  }
+
+  .table-scroll tbody {
+    display: table-row-group;
+  }
+
+  .table-scroll tfoot {
+    display: table-footer-group;
+  }
+
+  .table-scroll tr,
+  .table-scroll tbody tr {
+    display: table-row;
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .table-scroll td,
+  .table-scroll th {
+    display: table-cell;
+    width: auto;
+    padding: 8px 10px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+}
