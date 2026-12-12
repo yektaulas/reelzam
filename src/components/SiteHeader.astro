@@ -1,0 +1,25 @@
+---
+import { NAV_LINKS, SITE } from '../data/site';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path.startsWith(href);
+---
+
+<nav class="site-header" aria-label="Ana menü">
+  <a href="/" class="site-brand">{SITE.brand}</a>
+  <ul class="site-header-links">
+    {
+      NAV_LINKS.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

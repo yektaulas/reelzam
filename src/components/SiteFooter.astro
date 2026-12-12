@@ -1,0 +1,21 @@
+---
+import { FOOTER_LINKS } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <nav class="footer-links" aria-label="Alt menü">
+    {FOOTER_LINKS.map((link) => <a href={link.href}>{link.label}</a>)}
+  </nav>
+  <div>
+    © {year} Made with <span style="color: #e0245e">&#10084;</span> by yektaulas
+  </div>
+  <div class="footer-credit">
+    <a
+      href="https://www.freepik.com/free-vector/blurred-white-background-with-shine-effect_17564661.htm"
+      target="_blank"
+      rel="noopener noreferrer">Arka plan görseli: starline / Freepik</a
+    >
+  </div>
+</footer>

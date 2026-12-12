@@ -1,16 +1,11 @@
 (function () {
-  const apiBase = 'https://api.frankfurter.app';
+  const apiBase = 'https://api.frankfurter.dev/v1';
 
   // Elements
   const $ = (id) => document.getElementById(id);
 
   const AMOUNT_RED_CLASS = 'amount-red';
   const AMOUNT_GREEN_CLASS = 'amount-green';
-  const footerYearEl = $('footerYear');
-  const menuToggle = $('menuToggle');
-  const navDrawer = $('navDrawer');
-  const navOverlay = $('navOverlay');
-  const drawerClose = $('drawerClose');
   const currentSalaryInput = $('currentSalary');
   const proposedSalaryInput = $('proposedSalary');
   const inflationInput = $('inflation');
@@ -39,46 +34,9 @@
   const eurAmountCell = $('eurAmountCell');
   const eurHelperCell = $('eurHelperCell');
 
-  if (footerYearEl) {
-    footerYearEl.textContent = new Date().getFullYear();
-  }
-
-  function setNavState(open) {
-    if (!menuToggle || !navDrawer || !navOverlay) return;
-    menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    navDrawer.setAttribute('aria-hidden', open ? 'false' : 'true');
-    navDrawer.classList.toggle('open', open);
-    navOverlay.classList.toggle('active', open);
-    navOverlay.hidden = !open;
-    const navElement = menuToggle.closest('.site-nav');
-    if (navElement) navElement.classList.toggle('open', open);
-  }
-
-  function toggleNav() {
-    const isOpen = navDrawer?.classList.contains('open');
-    setNavState(!isOpen);
-  }
-
-  if (menuToggle) {
-    menuToggle.addEventListener('click', toggleNav);
-  }
-
-  if (drawerClose) {
-    drawerClose.addEventListener('click', () => setNavState(false));
-  }
-
-  if (navOverlay) {
-    navOverlay.addEventListener('click', () => setNavState(false));
-  }
-
-  if (navDrawer) {
-    navDrawer.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => setNavState(false));
-    });
-  }
-
   // Varsayılan enflasyon değeri ve dönemi tek kaynaktan okunur:
-  // index.html'deki #inflation alanının value ve data-period öznitelikleri.
+  // src/data/inflation.json → index.astro'daki #inflation alanının value ve
+  // data-period öznitelikleri. Aylık güncelleme için yalnızca JSON'u düzenle.
   const defaultInflation = inflationInput
     ? parseFloat(inflationInput.defaultValue)
     : NaN;
@@ -664,10 +622,7 @@
     disclaimerClose.addEventListener('click', closeDisclaimer);
   // Close on ESC
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape') {
-      closeDisclaimer();
-      setNavState(false);
-    }
+    if (ev.key === 'Escape') closeDisclaimer();
   });
 })();
 

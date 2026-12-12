@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Sayfa Bulunamadı"
+  description="Aradığınız sayfa bulunamadı."
+  noindex
+>
+  <main class="main-card">
+    <header class="page-header">
+      <h1>Sayfa Bulunamadı</h1>
+      <p>Aradığınız sayfa taşınmış veya kaldırılmış olabilir.</p>
+    </header>
+    <section class="longform" style="text-align: center">
+      <p>
+        <a href="/" class="calculate-btn link-btn">Hesaplayıcıya Dön</a>
+      </p>
+      <p><a href="/blog/">Blog yazılarına göz atın</a></p>
+    </section>
+  </main>
+</BaseLayout>

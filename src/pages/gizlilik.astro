@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title='Gizlilik Politikası'
+  description='Maaş & Kur Hesaplayıcı gizlilik politikası: veri işleme, çerez ve üçüncü taraf kullanımı hakkında bilgiler.'
+>
+  <main class="main-card">
+    <header class="page-header">
+      <h1>Gizlilik Politikası</h1>
+      <p>Bu sayfa, veri kullanımına ve gizliliğe dair şeffaf bir özet sunar.</p>
+      <p class="meta-date">Son güncelleme: 12 Aralık 2026</p>
+    </header>
+    <section class="longform">
+      <h2>Genel İlkeler</h2>
+      <p>
+        Maaş &amp; Kur Hesaplayıcı, kullanıcıların kişisel verilerini
+        toplamak veya saklamak amacıyla tasarlanmamıştır. Uygulama, temel
+        hesaplamaları tarayıcı üzerinde gerçekleştirir ve girilen maaş
+        bilgilerini sunucuya göndermez.
+      </p>
+      <h3>Kişisel Veri İşleme</h3>
+      <p>
+        Bu araç, ad, soyad, e-posta veya kimlik belirleyici herhangi bir
+        kişisel veri talep etmez. Kullanıcının girdiği maaş bilgileri sadece
+        hesaplama yapmak için kullanılır ve tarayıcı kapatıldığında saklı
+        kalmaz.
+      </p>
+      <h3>Çerezler ve Yerel Depolama</h3>
+      <p>
+        Site, kendi adına (birinci taraf) çerez oluşturmaz. Kur
+        bilgilerinin aynı sekmede tekrar tekrar indirilmemesi için
+        tarayıcının oturum belleği (sessionStorage) kullanılır. Burada
+        yalnızca kamuya açık kur değerleri tutulur; maaş bilgisi tutulmaz
+        ve sekme kapatıldığında bu veri silinir.
+      </p>
+      <h3>Reklam Hizmetleri ve Üçüncü Taraf Çerezler</h3>
+      <p>
+        Sitede Google AdSense aracılığıyla reklam gösterilir. Google ve
+        iş ortakları, reklamları sunmak, ölçmek ve kişiselleştirmek için
+        tarayıcınıza çerez yerleştirebilir veya cihaz tanımlayıcılarını
+        kullanabilir. Bu çerezler, bu siteye ve diğer sitelere yaptığınız
+        önceki ziyaretlere dayalı reklam gösterilmesini sağlayabilir.
+      </p>
+      <p>
+        Gerekli olduğu durumlarda, sayfaya ilk girişinizde reklam
+        çerezlerine ilişkin tercihinizi soran bir onay penceresi
+        gösterilir. Kişiselleştirilmiş reklamları
+        <a
+          href="https://adssettings.google.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Google Reklam Ayarları</a
+        >
+        sayfasından kapatabilir, çerezleri tarayıcı ayarlarınızdan
+        silebilir veya engelleyebilirsiniz.
+      </p>
+      <p>
+        Google reklamları hakkında ayrıntılı bilgi ve çerez tercihleri için
+        <a
+          href="https://policies.google.com/technologies/ads"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Google Reklam Politikaları</a
+        >
+        sayfasını inceleyebilirsiniz.
+      </p>
+      <h3>Üçüncü Taraf Hizmetleri</h3>
+      <p>
+        Kur verileri Avrupa Merkez Bankası (ECB) verilerini sağlayan
+        Frankfurter API üzerinden alınır. Bu entegrasyon, kullanıcı
+        bilgilerinin paylaşılmasını gerektirmez ve yalnızca kamuya açık
+        finans verileri kullanılır.
+      </p>
+      <h3>Veri Minimizasyonu ve Güvenlik</h3>
+      <p>
+        Uygulama, yalnızca hesaplama için gerekli minimum veriyi işler ve
+        kişisel veri toplamayı amaçlamaz. Sunucu tarafında kullanıcıya ait
+        bir profil oluşturulmaz ve kimlik belirleyici veri talep edilmez.
+      </p>
+      <p>
+        Güvenlik önlemleri kapsamında, sayfa yalnızca HTTPS üzerinden
+        erişilebilir şekilde yayınlanır ve veri iletimi şifreli olarak
+        gerçekleşir.
+      </p>
+      <h3>KVKK Kapsamındaki Haklarınız</h3>
+      <p>
+        6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 11. maddesi
+        uyarınca; kişisel verilerinizin işlenip işlenmediğini öğrenme,
+        işlenmişse bilgi talep etme, düzeltilmesini veya silinmesini
+        isteme ve işlemeye itiraz etme haklarına sahipsiniz. Site
+        doğrudan kişisel veri toplamadığından bu talepler çoğunlukla
+        Google gibi üçüncü taraf sağlayıcıları ilgilendirir. Sorularınızı
+        yine de bize iletebilirsiniz.
+      </p>
+      <h3>Güncelleme ve İletişim</h3>
+      <p>
+        Gizlilik politikası gerektiğinde güncellenebilir. Güncellemeler
+        bu sayfada, sayfanın başındaki tarih değiştirilerek yayınlanır.
+        Sorularınız için <a href="/iletisim/">İletişim</a> sayfasındaki
+        kanallardan ulaşabilirsiniz.
+      </p>
+    </section>
+  </main>
+</BaseLayout>

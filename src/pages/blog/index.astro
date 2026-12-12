@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedPosts } from '../../data/posts';
+import { formatDate, isoDate } from '../../data/format';
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout
+  title="Blog"
+  description="Maaş, enflasyon, alım gücü ve kariyer yönetimi üzerine güncel yazılar ve rehberler."
+>
+  <main class="main-card">
+    <header class="page-header">
+      <h1>Blog</h1>
+      <p>Maaş, kariyer ve finansal okuryazarlık üzerine notlar.</p>
+    </header>
+    <div class="post-list">
+      {
+        posts.map((post) => (
+          <article class="card info-card">
+            <h2>
+              <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+            </h2>
+            <p class="meta-date">
+              <time datetime={isoDate(post.data.pubDate)}>
+                {formatDate(post.data.pubDate)}
+              </time>
+            </p>
+            <p>{post.data.description}</p>
+            <a href={`/blog/${post.id}/`} class="calculate-btn link-btn">
+              Okumaya Başla &rarr;
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </main>
+</BaseLayout>
